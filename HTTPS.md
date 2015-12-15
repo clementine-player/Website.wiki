@@ -3,8 +3,7 @@
 ###To generate a certificate for `builds.clementine-player.org`:
 
 ```shell
-sudo ./letsencrypt-auto --agree-dev-preview \
-    --server https://acme-v01.api.letsencrypt.org/directory \
+sudo ./letsencrypt-auto \
     -d builds.clementine-player.org \
     -a webroot \
     --webroot-path /var/www/clementine-player.org/builds auth
