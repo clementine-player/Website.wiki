@@ -1,45 +1,36 @@
-##Magic commands for Let's Encrypt
+##Updating Certificates
 
-###To generate a certificate for `builds.clementine-player.org`:
+###To generate all certificates for *.clementine-player.org using Let's Encrypt
 
+As `root`:
 ```shell
-sudo ./letsencrypt-auto \
-    -d builds.clementine-player.org \
-    -a webroot \
-    --webroot-path /var/www/clementine-player.org/builds auth
+./tools/update-certs.sh
 ```
 
-This will put all the `.pem` files in `/etc/letsencrypt/live/builds.clementine-player.org`. Make sure they are symlinked in `/etc/apache2/ssl/builds.clementine-player.org`.
+This will generate one certificate containing all the subdomains and will put all the `.pem` files in
+`/etc/letsencrypt/live/clementine-player.org` which is symlinked to `/etc/apache2/ssl/clementine-player.org`.
 
 The certs are configured in the apache config with:
 ```
 SSLEngine on
-SSLCertificateFile "/etc/apache2/ssl/builds.clementine-player.org/cert.pem"
-SSLCertificateChainFile "/etc/apache2/ssl/builds.clementine-player.org/chain.pem"
-SSLCertificateKeyFile "/etc/apache2/ssl/builds.clementine-player.org/privkey.pem"
+SSLCertificateFile "/etc/apache2/ssl/clementine-player.org/cert.pem"
+SSLCertificateChainFile "/etc/apache2/ssl/clementine-player.org/chain.pem"
+SSLCertificateKeyFile "/etc/apache2/ssl/clementine-player.org/privkey.pem"
 ```
 
-This is the same for all of `{builds,buildbot,spotify}.clementine-player.org`
+This is the same for all of `{builds,buildbot,images,spotify}.clementine-player.org`
 
-###data.clementine-player.org
+###AppEngine
 
-`data.clementine-player.org` is hosted on appengine so the letsencrypt cert process won't work directly. The magic url (`/.well-known/acme-challenge/`) is redirected to `https://builds.clementine-player.org` so that the same process as above can be used with the command:
+`{data,www}.clementine-player.org` are hosted on AppEngine so they aren't updated automatically.
 
-```shell
-sudo ./letsencrypt-auto --agree-dev-preview \
-    --server https://acme-v01.api.letsencrypt.org/directory \
-    -d data.clementine-player.org \
-    -a webroot \
-    --webroot-path /var/www/clementine-player.org/builds auth
-```
-
-You then need to upload the generated certs to AppEngine. AppEngine expects the private key in a slightly different format though so you first need to generate that:
+You will need to manually upload the generated certs to AppEngine. AppEngine expects the private key in a slightly different format though so you first need to generate that:
 
 ```shell
 sudo openssl rsa -in privkey.pem -check | sudo tee rsa-privkey.pem
 ```
 
-Then you should upload (you can just `cat` the files and paste the contents) `fullchain.pem` and `rsa-privkey.pem` on the [developers console](https://console.developers.google.com/appengine/settings/certificates?project=clementine-data)
+Then you should upload (you can just `cat` the files and paste the contents) `fullchain.pem` and `rsa-privkey.pem` on the [developers console](https://console.developers.google.com/appengine/settings/certificates?project=clementine-data) (and repeat for `clementine-www`).
 
 ###SSL Configuration
 The Apache SSL settings for better security (disabling RC4 & compression, etc.) are:
