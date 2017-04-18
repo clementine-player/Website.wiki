@@ -1,6 +1,6 @@
-##Updating Certificates
+## Updating Certificates
 
-###To generate all certificates for *.clementine-player.org using Let's Encrypt
+### To generate all certificates for *.clementine-player.org using Let's Encrypt
 
 As `root`:
 ```shell
@@ -20,7 +20,7 @@ SSLCertificateKeyFile "/etc/apache2/ssl/clementine-player.org/privkey.pem"
 
 This is the same for all of `{builds,buildbot,images,spotify}.clementine-player.org`
 
-###AppEngine
+### AppEngine
 
 `{data,www}.clementine-player.org` are hosted on AppEngine so they aren't updated automatically.
 
@@ -32,7 +32,7 @@ sudo openssl rsa -in privkey.pem -check | sudo tee rsa-privkey.pem
 
 Then you should upload (you can just `cat` the files and paste the contents) `fullchain.pem` and `rsa-privkey.pem` on the [developers console](https://console.developers.google.com/appengine/settings/certificates?project=clementine-data) (and repeat for `clementine-www`).
 
-###SSL Configuration
+### SSL Configuration
 The Apache SSL settings for better security (disabling RC4 & compression, etc.) are:
 
 ```shell
